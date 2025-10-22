@@ -1,0 +1,114 @@
+#include <iostream>
+#include <string>
+#include <cstdlib>
+#include <vector>
+
+
+namespace QOLL {
+	std::string stringToLower(std::string text) {
+		for (char& character : text) {
+			character = tolower(character);
+		}
+		return text;
+	}
+
+	int getRandomNum(int min, int max) {
+		//Define seed and input into random generator
+		unsigned int seed = time(0);
+		srand(seed);
+
+		//Generate Random Number
+		int randNum = (rand() % (1 + max - min)) + min;
+
+		//Return random Number
+		return randNum;
+	}
+
+	int rollDice(int num, std::string dice) {
+		dice = stringToLower(dice);
+		if (dice == "d4") return getRandomNum(num, num * 4);
+		else if (dice == "d6") return getRandomNum(num, num * 6);
+		else if (dice == "d8") return getRandomNum(num, num * 8);
+		else if (dice == "d10") return getRandomNum(num, num * 10);
+		else if (dice == "d12") return getRandomNum(num, num * 12);
+		else if (dice == "d20") return getRandomNum(num, num * 20);
+		else if (dice == "d100") return getRandomNum(num, num * 100);
+		else return 0;
+	}
+
+	std::string validateAnswer(std::string question, std::vector<std::string> answers) {
+		std::string input;
+		bool answerFound = false;
+		std::cout << question << ": ";
+		std::getline(std::cin >> std::ws, input);
+		for (std::string answer : answers) {
+			if (input == answer) {
+				answerFound = true;
+			}
+		}
+		while (!answerFound) {
+			std::cout << "No I asked \"" << question << "\" ";
+			std::cin >> input;
+			for (std::string answer : answers) {
+				if (input == answer) {
+					answerFound = true;
+				}
+			}
+		}
+		return input;
+
+	}
+	int validateAnswer(std::string question, int start, int end) {
+		std::string input;
+		bool answerFound = false;
+		std::cout << question << ": ";
+		std::getline(std::cin >> std::ws, input);
+		for (int i = start; i <= end; i++) {
+			if (input == std::to_string(i)) {
+				answerFound = true;
+			}
+		}
+		while (!answerFound) {
+			std::cout << "No I asked \"" << question << "\" ";
+			std::cin >> input;
+			for (int i = start; i <= end; i++) {
+				if (input == std::to_string(i)) {
+					answerFound = true;
+				}
+			}
+		}
+		return std::stoi(input);
+
+	}
+
+	std::string center(std::string text, unsigned int width) {
+		std::string output = "";
+		//bool textOdd = text.length() % 2;
+		//bool widthOdd = text.length() % 2;
+		if (text.length() == width) {
+			return text;
+		}
+		if (text.length() > width) {
+			for (int i = 0; i <= width; i++) {
+				output += text[i];
+			}
+			return output;
+		}
+
+		size_t padding = (width - text.length()) / 2;
+		for (int i = 0; i < padding; i++) {
+			output += ' ';
+		}
+		int diff = width - text.length();
+		if (diff % 2 == 1) {
+			output += ' ';
+		}
+		output += text;
+		for (int i = 0; i < padding; i++) {
+			output += ' ';
+		}
+
+
+		return output;
+	}
+}
