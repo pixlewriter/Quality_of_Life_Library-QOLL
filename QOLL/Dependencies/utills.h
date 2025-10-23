@@ -6,6 +6,17 @@
 
 namespace QOLL {
 
+	enum class STYLE { NONE = 0, BOLD = 1, UNDERLINE = 4, BLINK = 5, INVERSE = 7 };
+	enum class FGCOLOR { NONE = 0, BLACK = 30, RED, GREEN, YELLOW, BLUE, MAGENTA, CYAN, WHITE };
+	enum class BGCOLOR { NONE = 0, BLACK = 40, RED, GREEN, YELLOW, BLUE, MAGENTA, CYAN, WHITE };
+
+	struct Color {
+		STYLE style = STYLE::NONE;
+		FGCOLOR fGColor = FGCOLOR::NONE;
+		BGCOLOR bGColor = BGCOLOR::NONE;
+	};
+
+
 	template <typename T>
 	void printVector(std::vector<T>& items, std::string seperator = ",", std::string ending = "") {
 		//Print each item in the vector
@@ -47,6 +58,7 @@ namespace QOLL {
 	std::string validateAnswer(std::string question, std::vector<std::string> answers); //TODO Overload with Regex's?
 	int validateAnswer(std::string question, int start, int end);
 	std::string center(std::string text, unsigned int width);
-
+	std::string colorText(Color color);
+	std::string colorText(std::string text, Color color, bool end = true);
 
 }
