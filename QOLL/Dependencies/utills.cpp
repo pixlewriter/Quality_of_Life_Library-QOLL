@@ -2,6 +2,7 @@
 #include <string>
 #include <cstdlib>
 #include <vector>
+#include "utills.h"
 
 
 namespace QOLL {
@@ -108,6 +109,40 @@ namespace QOLL {
 			output += ' ';
 		}
 
+
+		return output;
+	}
+
+	std::string colorText(Color color) {
+		std::string s = std::to_string(static_cast<int>(color.style));
+		std::string f = std::to_string(static_cast<int>(color.fGColor));
+		std::string b = std::to_string(static_cast<int>(color.bGColor));
+
+		std::string output = "\033[";
+		output += (s == "0" ? "" : s);
+		output += (f != "0" || b != "0" ? ";" : "");
+		output += (f == "0" ? "" : f);
+		output += (b != "0" ? ";" : "");
+		output += (b == "0" ? "" : b);
+		output += "m";
+
+		return output;
+	}
+
+	std::string colorText(std::string text, Color color, bool end) {
+		std::string s = std::to_string(static_cast<int>(color.style));
+		std::string f = std::to_string(static_cast<int>(color.fGColor));
+		std::string b = std::to_string(static_cast<int>(color.bGColor));
+		
+		std::string output = "\033[";
+		output += (s == "0" ? "" : s);
+		output += (f != "0" || b != "0" ? ";" : "");
+		output += (f == "0" ? "" : f);
+		output += (b != "0" ? ";" : "");
+		output += (b == "0" ? "" : b);
+		output += "m";
+		output += text;
+		output += (end ? "\033[0m" : "");
 
 		return output;
 	}
