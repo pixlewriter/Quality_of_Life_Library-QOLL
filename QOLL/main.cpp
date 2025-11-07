@@ -1,9 +1,8 @@
 #include <iostream>
-#include "Dependencies/utills.h"
+#include <vector>
 
 using namespace std;
-using namespace QOLL;
 
+int main() {
 
-int main () {
 }

@@ -21,6 +21,9 @@
     <ClInclude Include="Dependencies\utills.h">
       <Filter>Dependencies</Filter>
     </ClInclude>
+    <ClInclude Include="Dependencies\structures.h">
+      <Filter>Dependencies</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Dependencies\utills.cpp">

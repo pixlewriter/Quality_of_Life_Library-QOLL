@@ -2,6 +2,8 @@
 #include <string>
 #include <cstdlib>
 #include <vector>
+#include <random>
+#include "utills.h"
 
 
 namespace QOLL {
@@ -13,15 +15,12 @@ namespace QOLL {
 	}
 
 	int getRandomNum(int min, int max) {
-		//Define seed and input into random generator
-		unsigned int seed = time(0);
-		srand(seed);
+		std::random_device rd;
+		std::mt19937 engine(rd());
 
-		//Generate Random Number
-		int randNum = (rand() % (1 + max - min)) + min;
+		std::uniform_int_distribution<int> dist(min, max);
 
-		//Return random Number
-		return randNum;
+		return dist(engine);
 	}
 
 	int rollDice(int num, std::string dice) {
@@ -108,6 +107,40 @@ namespace QOLL {
 			output += ' ';
 		}
 
+
+		return output;
+	}
+
+	std::string colorText(Color color) {
+		std::string s = std::to_string(static_cast<int>(color.style));
+		std::string f = std::to_string(static_cast<int>(color.fGColor));
+		std::string b = std::to_string(static_cast<int>(color.bGColor));
+
+		std::string output = "\033[";
+		output += (s == "0" ? "" : s);
+		output += (f != "0" || b != "0" ? ";" : "");
+		output += (f == "0" ? "" : f);
+		output += (b != "0" ? ";" : "");
+		output += (b == "0" ? "" : b);
+		output += "m";
+
+		return output;
+	}
+
+	std::string colorText(std::string text, Color color, bool end) {
+		std::string s = std::to_string(static_cast<int>(color.style));
+		std::string f = std::to_string(static_cast<int>(color.fGColor));
+		std::string b = std::to_string(static_cast<int>(color.bGColor));
+		
+		std::string output = "\033[";
+		output += (s == "0" ? "" : s);
+		output += (f != "0" || b != "0" ? ";" : "");
+		output += (f == "0" ? "" : f);
+		output += (b != "0" ? ";" : "");
+		output += (b == "0" ? "" : b);
+		output += "m";
+		output += text;
+		output += (end ? "\033[0m" : "");
 
 		return output;
 	}
