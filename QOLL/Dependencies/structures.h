@@ -219,3 +219,149 @@ public:
 		index = temp;
 	}
 };
+
+template <class N>
+class Queue {
+public:
+	Node<N>* front;
+	Node<N>* back;
+	int size;
+
+	Queue(Node<N>& node) {
+		front = &node;
+		back = &node;
+		size = 1;
+	}
+
+	void enqueue(Node<N>& node) {
+		if (isEmpty()) {
+			front = &node;
+			back = &node;
+			size = 1;
+			return;
+		}
+		back->next = &node;
+		back = &node;
+		size++;
+	}
+
+	Node<N>* dequeue() {
+		Node<N>* temp = front;
+		front = front->next;
+		temp->next = nullptr;
+		size--;
+		return temp;
+	}
+
+	Node<N>* getFront() {
+		return front;
+	}
+
+	Node<N>* getBack() {
+		return back;
+	}
+
+	bool isEmpty() {
+		return size == 0;
+	}
+
+	void popN(int n) {
+		if (n > size) {
+			n = size;
+		}
+		for (int i = 0; i < n; i++) {
+			(dequeue())->~Node<N>();
+		}
+	}
+
+	int getSize() {
+		return size;
+	}
+
+	double getAverage() {
+		if (isEmpty()) {
+			return 0;
+		}
+		Node<N>* temp = front;
+		int sum = 0;
+		while (temp != nullptr) {
+			sum += temp->data;
+			temp = temp->next;
+		}
+		return (sum * 1.0) / size;
+	}
+
+	void print() {
+		if (isEmpty()) {
+			std::cout << std::endl;
+			return;
+		}
+		Node<N>* temp = front;
+		do {
+			std::cout << temp->data << ",";
+			temp = temp->next;
+		} while (temp != nullptr);
+		std::cout << std::endl;
+	}
+};
+
+template <class N>
+class Stack
+{
+public:
+	Node<N>* top;
+	int size;
+
+	Stack(Node<N>& node) {
+		top = &node;
+		size = 1;
+	}
+
+	void push(Node<N>& node) {
+		node.next = top;
+		top = &node;
+		size++;
+	}
+
+	Node<N>* pop() {
+		Node<N>* temp = top;
+		top = top->next;
+		temp->next = nullptr;
+		size--;
+		return temp;
+	}
+
+	Node<N>* peek() {
+		return top;
+	}
+
+	bool isEmpty() {
+		return (size == 0);
+	}
+
+	void popN(int n) {
+		if (n > size) {
+			n = size;
+		}
+		for (int i = 0; i < n; i++) {
+			(pop())->~Node();
+		}
+	}
+
+	void print() {
+		if (isEmpty()) {
+			std::cout << std::endl;
+			return;
+		}
+		Node<N>* temp = top;
+		do {
+			std::cout << temp->data << ",";
+			temp = temp->next;
+		} while (temp != nullptr);
+		std::cout << std::endl;
+	}
+
+	int getSize() {
+		return size;
+	}
+};
