@@ -1,7 +1,8 @@
-#include <iostream>;
 #pragma once
+#include <iostream>
+#include <stdexcept>
+
 struct Coordinate {
-public:
 	int x;
 	int y;
 
@@ -14,8 +15,8 @@ public:
 		this->x = x;
 		this->y = y;
 	}
-
 };
+
 
 template <class N>
 class Node {
@@ -24,112 +25,152 @@ public:
 	Node<N>* next;
 	Node<N>* previous;
 
-	Node(N data) {
-		this->data = data;
-		this->next = nullptr;
-		this->previous = nullptr;
-	}
-	void print() {
+	Node(const N& data) : data(data), next(nullptr), previous(nullptr) {}
+
+	void print() const {
 		std::cout << data << std::endl;
 	}
 };
 
+// Singly linked list
 template <class N>
 class SLL {
 	Node<N>* head;
 	Node<N>* index;
 
 public:
-	SLL(Node<N> &node) {
-		head = &node;
-		index = &node;
+	SLL() : head(nullptr), index(nullptr) {}
+
+	SLL(const N& data) : SLL() {
+		pushBack(data);
 	}
 
-	Node<N> getCurrent() {
-		return *index;
+	~SLL() {
+		while (!isEmpty()) {
+			popFront();
+		}
 	}
 
-	Node<N> getLast() {
-		index = head;
+	SLL(const SLL&) = delete;
+	SLL& operator=(const SLL&) = delete;
+
+	bool isEmpty() const {
+		return head == nullptr;
+	}
+
+	N& getCurrent() {
+		requireNotEmpty();
+		return index->data;
+	}
+
+	N& getLast() {
+		requireNotEmpty();
 		while (index->next != nullptr) {
 			index = index->next;
 		}
-		return *index;
+		return index->data;
 	}
 
-	Node<N> getFirst() {
-		return *head;
+	N& getFirst() {
+		requireNotEmpty();
+		return head->data;
 	}
 
-	void insertAfter(Node<N> &prevNode, Node<N> newNode) {
-		index = head;
-		while (index != &prevNode) {
-			index = index->next;
+	bool insertAfter(const N& target, const N& data) {
+		Node<N>* spot = head;
+		while (spot != nullptr && !(spot->data == target)) {
+			spot = spot->next;
 		}
-		newNode.next = index->next;
-		index->next = &newNode;
-		index = &newNode;
-	}
-
-	void pushBack(Node<N> &newNode) {
-		while (index->next != nullptr) {
-			index = index->next;
+		if (spot == nullptr) {
+			return false;
 		}
-		index->next = &newNode;
-		newNode.next = nullptr;
+		Node<N>* node = new Node<N>(data);
+		node->next = spot->next;
+		spot->next = node;
+		index = node;
+		return true;
+	}
+
+	void pushBack(const N& data) {
+		Node<N>* node = new Node<N>(data);
+		if (isEmpty()) {
+			head = node;
+		}
+		else {
+			Node<N>* last = head;
+			while (last->next != nullptr) {
+				last = last->next;
+			}
+			last->next = node;
+		}
 		index = head;
 	}
 
-	void pushFront(Node<N> &newNode) {
-		newNode.next = head;
-		head = &newNode;
+	void pushFront(const N& data) {
+		Node<N>* node = new Node<N>(data);
+		node->next = head;
+		head = node;
 		index = head;
 	}
+
 
 	void deleteCurrent() {
+		requireNotEmpty();
 		if (index == head) {
-			Node<N> *temp = head;
-			head = head->next;
-			index = head;
+			popFront();
 			return;
 		}
-		Node<N>* targetNode = index;
-		index = head;
-		while (index->next != targetNode) {
-			index = index->next;
+		Node<N>* target = index;
+		Node<N>* before = head;
+		while (before->next != target) {
+			before = before->next;
 		}
-		index->next = targetNode->next;
-		index = targetNode->next;
-
+		before->next = target->next;
+		index = (target->next != nullptr) ? target->next : before;
+		delete target;
 	}
 
-	Node<N> popBack() {
-		while (index->next->next != nullptr) {
-			index = index->next;
+	N popBack() {
+		requireNotEmpty();
+		if (head->next == nullptr) {
+			return popFront();
 		}
-		Node<N>* temp = index->next;
-		index->next = nullptr;
-		return *temp;
+		Node<N>* before = head;
+		while (before->next->next != nullptr) {
+			before = before->next;
+		}
+		N data = before->next->data;
+		delete before->next;
+		before->next = nullptr;
+		index = before;
+		return data;
 	}
 
-	Node<N> popFront() {
-		Node<N> temp = *head;
+	N popFront() {
+		requireNotEmpty();
+		Node<N>* temp = head;
+		N data = temp->data;
 		head = head->next;
 		index = head;
-		return temp;
+		delete temp;
+		return data;
 	}
 
-	void print() {
-		Node<N>* temp = index;
-		index = head;
-		while (index != nullptr) {
-			(*index).print();
-			index = index->next;
+	void print() const {
+		for (Node<N>* node = head; node != nullptr; node = node->next) {
+			node->print();
 		}
-		index = temp;
+	}
+
+private:
+	void requireNotEmpty() const {
+		if (isEmpty()) {
+			throw std::out_of_range("SLL is empty");
+		}
 	}
 };
 
+//double linked list
 template <class N>
 class DLL {
 	Node<N>* head;
@@ -137,131 +178,212 @@ class DLL {
 	Node<N>* tail;
 
 public:
-	DLL(Node<N> &node) {
-		head = &node;
-		index = &node;
-		tail = &node;
+	DLL() : head(nullptr), index(nullptr), tail(nullptr) {}
+
+	DLL(const N& data) : DLL() {
+		pushBack(data);
 	}
 
-	Node<N> getCurrent() {
-		return *index;
-	}
-
-	Node<N> getLast() {
-		return *tail;
-	}
-
-	Node<N> getFirst() {
-		return *head;
-	}
-
-	void insertAfter(Node<N> &prevNode, Node<N> newNode) {
-		index = head;
-		while (index != &prevNode) {
-			index = index->next;
+	~DLL() {
+		while (!isEmpty()) {
+			popFront();
 		}
-		newNode.next = index->next;
-		newNode.previous = index;
-		index->next->previous = &newNode;
-		index->next = &newNode;
-		index = &newNode;
 	}
 
-	void pushBack(Node<N> &newNode) {
-		newNode.previous = tail;
-		tail->next = &newNode;
-		tail = &newNode;
+	DLL(const DLL&) = delete;
+	DLL& operator=(const DLL&) = delete;
+
+	bool isEmpty() const {
+		return head == nullptr;
+	}
+
+	N& getCurrent() {
+		requireNotEmpty();
+		return index->data;
+	}
+
+	N& getLast() {
+		requireNotEmpty();
+		return tail->data;
+	}
+
+	N& getFirst() {
+		requireNotEmpty();
+		return head->data;
+	}
+
+
+	bool insertAfter(const N& target, const N& data) {
+		Node<N>* spot = head;
+		while (spot != nullptr && !(spot->data == target)) {
+			spot = spot->next;
+		}
+		if (spot == nullptr) {
+			return false;
+		}
+		if (spot == tail) {
+			pushBack(data);
+			return true;
+		}
+		Node<N>* node = new Node<N>(data);
+		node->next = spot->next;
+		node->previous = spot;
+		spot->next->previous = node;
+		spot->next = node;
+		index = node;
+		return true;
+	}
+
+	void pushBack(const N& data) {
+		Node<N>* node = new Node<N>(data);
+		if (isEmpty()) {
+			head = node;
+		}
+		else {
+			node->previous = tail;
+			tail->next = node;
+		}
+		tail = node;
 		index = tail;
 	}
 
-	void pushFront(Node<N> &newNode) {
-		newNode.next = head;
-		head->previous = &newNode;
-		head = &newNode;
+	void pushFront(const N& data) {
+		Node<N>* node = new Node<N>(data);
+		if (isEmpty()) {
+			tail = node;
+		}
+		else {
+			node->next = head;
+			head->previous = node;
+		}
+		head = node;
 		index = head;
 	}
+
 
 	void deleteCurrent() {
+		requireNotEmpty();
 		if (index == head) {
-			index = index->next;
-			head = index;
-			index->previous = nullptr;
+			popFront();
 			return;
 		}
-		index = index->previous;
-		Node<N> *temp = index->next;
-		index->next = index->next->next;
-		index->next->next->previous = index;
-		index = index->next;
-	}
-
-	Node<N> popBack() {
-		Node<N>* temp = tail;
-		tail = tail->previous;
-		tail->next = nullptr;
-		return *temp;
-	}
-
-	Node<N> popFront() {
-		Node<N>* temp = head;
-		head = head->next;
-		head->previous = nullptr;
-		return *temp;
-	}
-
-	void print() {
-		Node<N>* temp = index;
-		index = head;
-		while (index != nullptr) {
-			(*index).print();
-			index = index->next;
+		if (index == tail) {
+			popBack();
+			return;
 		}
-		index = temp;
+		Node<N>* target = index;
+		target->previous->next = target->next;
+		target->next->previous = target->previous;
+		index = target->next;
+		delete target;
+	}
+
+	N popBack() {
+		requireNotEmpty();
+		Node<N>* temp = tail;
+		N data = temp->data;
+		tail = tail->previous;
+		if (tail == nullptr) {
+			head = nullptr;
+		}
+		else {
+			tail->next = nullptr;
+		}
+		if (index == temp) {
+			index = tail;
+		}
+		delete temp;
+		return data;
+	}
+
+	N popFront() {
+		requireNotEmpty();
+		Node<N>* temp = head;
+		N data = temp->data;
+		head = head->next;
+		if (head == nullptr) {
+			tail = nullptr;
+		}
+		else {
+			head->previous = nullptr;
+		}
+		if (index == temp) {
+			index = head;
+		}
+		delete temp;
+		return data;
+	}
+
+	void print() const {
+		for (Node<N>* node = head; node != nullptr; node = node->next) {
+			node->print();
+		}
+	}
+
+private:
+	void requireNotEmpty() const {
+		if (isEmpty()) {
+			throw std::out_of_range("DLL is empty");
+		}
 	}
 };
 
 template <class N>
 class Queue {
-public:
 	Node<N>* front;
 	Node<N>* back;
 	int size;
 
-	Queue(Node<N>& node) {
-		front = &node;
-		back = &node;
-		size = 1;
+public:
+	Queue() : front(nullptr), back(nullptr), size(0) {}
+
+	Queue(const N& data) : Queue() {
+		enqueue(data);
 	}
 
-	void enqueue(Node<N>& node) {
+	~Queue() {
+		popN(size);
+	}
+
+	Queue(const Queue&) = delete;
+	Queue& operator=(const Queue&) = delete;
+
+	void enqueue(const N& data) {
+		Node<N>* node = new Node<N>(data);
 		if (isEmpty()) {
-			front = &node;
-			back = &node;
-			size = 1;
-			return;
+			front = node;
 		}
-		back->next = &node;
-		back = &node;
+		else {
+			back->next = node;
+		}
+		back = node;
 		size++;
 	}
 
-	Node<N>* dequeue() {
+	N dequeue() {
+		requireNotEmpty();
 		Node<N>* temp = front;
+		N data = temp->data;
 		front = front->next;
-		temp->next = nullptr;
+		if (front == nullptr) {
+			back = nullptr;
+		}
+		delete temp;
 		size--;
-		return temp;
+		return data;
 	}
 
-	Node<N>* getFront() {
-		return front;
+	N& getFront() {
+		requireNotEmpty();
+		return front->data;
 	}
 
-	Node<N>* getBack() {
-		return back;
+	N& getBack() {
+		requireNotEmpty();
+		return back->data;
 	}
 
-	bool isEmpty() {
+	bool isEmpty() const {
 		return size == 0;
 	}
 
@@ -270,73 +392,83 @@ public:
 			n = size;
 		}
 		for (int i = 0; i < n; i++) {
-			(dequeue())->~Node<N>();
+			dequeue();
 		}
 	}
 
-	int getSize() {
+	int getSize() const {
 		return size;
 	}
 
-	double getAverage() {
+	double getAverage() const {
 		if (isEmpty()) {
 			return 0;
 		}
-		Node<N>* temp = front;
-		int sum = 0;
-		while (temp != nullptr) {
-			sum += temp->data;
-			temp = temp->next;
+		double sum = 0;
+		for (Node<N>* node = front; node != nullptr; node = node->next) {
+			sum += node->data;
 		}
-		return (sum * 1.0) / size;
+		return sum / size;
 	}
 
-	void print() {
-		if (isEmpty()) {
-			std::cout << std::endl;
-			return;
+	void print() const {
+		for (Node<N>* node = front; node != nullptr; node = node->next) {
+			std::cout << node->data << ",";
 		}
-		Node<N>* temp = front;
-		do {
-			std::cout << temp->data << ",";
-			temp = temp->next;
-		} while (temp != nullptr);
 		std::cout << std::endl;
+	}
+
+private:
+	void requireNotEmpty() const {
+		if (isEmpty()) {
+			throw std::out_of_range("Queue is empty");
+		}
 	}
 };
 
 template <class N>
-class Stack
-{
-public:
+class Stack {
 	Node<N>* top;
 	int size;
 
-	Stack(Node<N>& node) {
-		top = &node;
-		size = 1;
+public:
+	Stack() : top(nullptr), size(0) {}
+
+	Stack(const N& data) : Stack() {
+		push(data);
 	}
 
-	void push(Node<N>& node) {
-		node.next = top;
-		top = &node;
+	~Stack() {
+		popN(size);
+	}
+
+	Stack(const Stack&) = delete;
+	Stack& operator=(const Stack&) = delete;
+
+	void push(const N& data) {
+		Node<N>* node = new Node<N>(data);
+		node->next = top;
+		top = node;
 		size++;
 	}
 
-	Node<N>* pop() {
+	N pop() {
+		requireNotEmpty();
 		Node<N>* temp = top;
+		N data = temp->data;
 		top = top->next;
-		temp->next = nullptr;
+		delete temp;
 		size--;
-		return temp;
+		return data;
 	}
 
-	Node<N>* peek() {
-		return top;
+	N& peek() {
+		requireNotEmpty();
+		return top->data;
 	}
 
-	bool isEmpty() {
-		return (size == 0);
+	bool isEmpty() const {
+		return size == 0;
 	}
 
 	void popN(int n) {
@@ -344,24 +476,25 @@ public:
 			n = size;
 		}
 		for (int i = 0; i < n; i++) {
-			(pop())->~Node();
+			pop();
 		}
 	}
 
-	void print() {
-		if (isEmpty()) {
-			std::cout << std::endl;
-			return;
+	int getSize() const {
+		return size;
+	}
+
+	void print() const {
+		for (Node<N>* node = top; node != nullptr; node = node->next) {
+			std::cout << node->data << ",";
 		}
-		Node<N>* temp = top;
-		do {
-			std::cout << temp->data << ",";
-			temp = temp->next;
-		} while (temp != nullptr);
 		std::cout << std::endl;
 	}
 
-	int getSize() {
-		return size;
+private:
+	void requireNotEmpty() const {
+		if (isEmpty()) {
+			throw std::out_of_range("Stack is empty");
+		}
 	}
 };
