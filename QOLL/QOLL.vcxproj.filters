@@ -24,6 +24,12 @@
     <ClInclude Include="Dependencies\structures.h">
       <Filter>Dependencies</Filter>
     </ClInclude>
+    <ClInclude Include="Dependencies\Data Structures\Queue.h">
+      <Filter>Dependencies</Filter>
+    </ClInclude>
+    <ClInclude Include="Dependencies\Data Structures\Stack.h">
+      <Filter>Dependencies</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Dependencies\utills.cpp">
