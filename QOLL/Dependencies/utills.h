@@ -3,6 +3,7 @@
 #include <string>
 #include <iostream>
 #include <array>
+#include "structures.h"
 
 namespace QOLL {
 
@@ -29,6 +30,18 @@ namespace QOLL {
 			std::cout << item << seperator;
 		}
 		std::cout << items[items.size() - 1] << ending << std::endl;
+	}
+
+	template <typename T>
+	void printQueue(std::Queue<T>& items, std::string seperator = ",", std::string ending = "") {
+		//Print each item in the queue
+		int i = 0;
+		for (int j = 0; j < items.size()-1;j++) {
+			T item = items.dequeue();
+			items.enqueue(item);
+			std::cout << item << seperator;
+		}
+		std::cout << items.getFront() << ending << std::endl;
 	}
 
 	template <typename T, int S>
