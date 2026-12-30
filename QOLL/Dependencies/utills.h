@@ -33,10 +33,10 @@ namespace QOLL {
 	}
 
 	template <typename T>
-	void printQueue(std::Queue<T>& items, std::string seperator = ",", std::string ending = "") {
+	void printQueue(QOLL::Queue<T>& items, std::string seperator = ",", std::string ending = "") {
 		//Print each item in the queue
 		int i = 0;
-		for (int j = 0; j < items.size()-1;j++) {
+		for (int j = 0; j < items.getSize() - 1; j++) {
 			T item = items.dequeue();
 			items.enqueue(item);
 			std::cout << item << seperator;
