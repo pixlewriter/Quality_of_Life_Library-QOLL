@@ -74,6 +74,7 @@ namespace QOLL {
 	std::string colorText(Color color);
 	std::string colorText(std::string text, Color color, bool end = true);
 	void printMenu(int currentChoice, const char* options[], const int optionsSize);
+	int menuInput(const std::vector<std::string>& options);
 	int menuInput(const char* options[], const int optionSize);
 
 }

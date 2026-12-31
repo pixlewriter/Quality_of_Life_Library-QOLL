@@ -161,43 +161,48 @@ namespace QOLL {
 		}
 	}
 
+	int menuInput(const std::vector<std::string>& options) {
+		if (options.empty()) return 0;
+
+		std::vector<const char*> pointers;
+		for (const std::string& option : options) {
+			pointers.push_back(option.c_str());
+		}
+		return menuInput(pointers.data(), static_cast<int>(pointers.size()));
+	}
+
 	int menuInput(const char* options[], const int optionSize) {
 		//This string return the cursor to the start of the menu by moving the cursor up by the number of options \x1B[{number of lines}A
 	//then return the cursor to the start of the line \r
-		std::string returnString = std::format("\x1B[{}A\r", optionSize);
+		if (optionSize <= 0) return 0;
+
+		const std::string returnString = std::format("\x1B[{}A\r", optionSize);
 		int currentChoice = 1;
 		printMenu(currentChoice, options, optionSize);
 
 		while (true) {
-			if (_kbhit()) { // Check if a key has been pressed
-				char key = _getch(); // Get the key character
-				if (key == -32 || key == 0) {
-					key = _getch();
-					switch (key) {
-					case 72:
-						currentChoice = ((currentChoice++) % optionSize) + 1;
-						std::cout << returnString;
-						printMenu(currentChoice, options, optionSize);
-						break;
-					case 80:
-						if (currentChoice <= 1) currentChoice = optionSize;
-						else currentChoice--;
-						std::cout << returnString;
-						printMenu(currentChoice, options, optionSize);
-						break;
-					default:
-						break;
-					}
+			int key = _getch();  // waits here until a key is pressed
+
+			if (key == 13) {  // Enter
+				return currentChoice;
+			}
+
+			if (key == 0 || key == 224) {  // arrow keys send two codes
+				key = _getch();
+
+				if (key == 72) {  // Up
+					currentChoice = currentChoice % optionSize + 1;
 				}
-				else if (key == 13) {
-					return currentChoice;
+				else if (key == 80) {  // Down
+					currentChoice = (currentChoice <= 1) ? optionSize : currentChoice - 1;
 				}
 				else {
-					std::cout << key << "=" << (int)key << std::endl;
+					continue;
 				}
 
+				std::cout << returnString;
+				printMenu(currentChoice, options, optionSize);
 			}
 		}
-		return 0;
 	}
 }
